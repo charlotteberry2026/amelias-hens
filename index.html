@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hen File — Confidential Guest Intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Bodoni+Moda:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --backdrop:#adaba3;
+    --backdrop-dark:#8f8d85;
+    --bone:#ffffff;
+    --bone-edge:#ece9e2;
+    --bone-shadow:#dcd8ce;
+    --ink:#242220;
+    --ink-soft:#68645a;
+    --ink-faint:#8d897d;
+    --line:rgba(36,34,32,0.14);
+    --steel:#6b6a66;
+    --steel-dark:#3c3b39;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.25), transparent 55%),
+      linear-gradient(160deg, var(--backdrop) 0%, var(--backdrop-dark) 100%);
+    background-attachment:fixed;
+    font-family:'Inter', sans-serif;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 14px;
+    position:relative;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:0.5;
+    mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+  .track{font-family:'Inter',sans-serif; letter-spacing:0.14em; text-transform:uppercase;}
+
+  .folder{
+    position:relative;
+    width:100%;
+    max-width:600px;
+  }
+  /* stacked pages peeking from behind the folder, like the reference */
+  .folder::before, .folder::after{
+    content:"";
+    position:absolute;
+    top:10px;
+    bottom:-6px;
+    background:var(--bone-edge);
+    border:1px solid var(--line);
+    border-radius:2px 8px 8px 8px;
+    z-index:0;
+  }
+  .folder::before{ left:8px; right:-4px; transform:rotate(-0.6deg); }
+  .folder::after{ left:16px; right:-9px; transform:rotate(0.9deg); background:#f4f0e6; }
+
+  .tabs{
+    display:flex;
+    gap:2px;
+    padding-left:26px;
+    position:relative;
+    z-index:2;
+  }
+  .tab{
+    flex:1;
+    max-width:30px;
+    height:7px;
+    background:var(--bone-shadow);
+    border:1px solid var(--line);
+    border-bottom:none;
+    border-radius:2px 2px 0 0;
+    transition:background 0.25s ease, transform 0.25s ease;
+  }
+  .tab.active{
+    background:var(--bone);
+    transform:translateY(1px);
+  }
+  .tab.done{
+    background:var(--steel);
+  }
+
+  .sheet{
+    background:var(--bone);
+    border:1px solid var(--line);
+    border-radius:2px 10px 10px 10px;
+    box-shadow:0 24px 50px rgba(20,19,17,0.28);
+    padding:46px 42px 34px;
+    position:relative;
+    min-height:420px;
+    display:flex;
+    flex-direction:column;
+    z-index:1;
+  }
+
+  .brandhead{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:22px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--line);
+  }
+  .brandhead .mark{width:20px; height:20px; flex-shrink:0;}
+  .brandhead .word{
+    font-family:'Archivo', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+  }
+  .brandhead .word small{
+    display:block;
+    font-family:'Inter', sans-serif;
+    font-weight:400;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+
+  .eyebrow{
+    font-family:'Inter', sans-serif;
+    font-size:11px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    font-weight:600;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  h1,h2{
+    font-family:'Archivo', sans-serif;
+    font-weight:700;
+    line-height:1.14;
+    margin:0 0 14px;
+    letter-spacing:-0.01em;
+    text-transform:uppercase;
+  }
+  h1{font-size:clamp(24px,4.6vw,32px);}
+  h2{font-size:clamp(19px,3.6vw,23px);}
+  p{line-height:1.62; margin:0 0 14px; color:var(--ink-soft); font-size:15.5px;}
+  .signature{font-style:italic; color:var(--ink-soft); margin-top:22px; font-family:'Inter',sans-serif;}
+
+  .content{flex:1;}
+
+  .tag{
+    position:absolute;
+    top:30px;
+    right:26px;
+    border:1px solid var(--ink);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:5px 9px;
+    border-radius:2px;
+    text-align:center;
+    pointer-events:none;
+  }
+
+  .options{display:flex; flex-direction:column; gap:8px; margin:6px 0 18px;}
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:13px 15px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    cursor:pointer;
+    background:rgba(255,255,255,0.3);
+    transition:border-color 0.15s ease, background 0.15s ease;
+  }
+  .opt:hover{border-color:var(--ink-faint); background:rgba(255,255,255,0.55);}
+  .opt.picked{border-color:var(--ink); background:rgba(255,255,255,0.7);}
+  .opt input{margin-top:3px; accent-color:var(--ink); width:15px; height:15px; flex-shrink:0;}
+  .opt .label-main{font-weight:500; font-size:15px; font-family:'Inter',sans-serif;}
+  .opt .label-sub{font-size:11.5px; color:var(--ink-faint); letter-spacing:0.06em; text-transform:uppercase; margin-top:3px; display:block;}
+
+  textarea, input[type=text]{
+    width:100%;
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    padding:12px 14px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:rgba(255,255,255,0.45);
+    resize:vertical;
+    color:var(--ink);
+  }
+  textarea:focus, input[type=text]:focus, .opt input:focus-visible{
+    outline:2px solid var(--ink);
+    outline-offset:1px;
+  }
+  textarea{min-height:78px;}
+  label.field-label{
+    display:block;
+    font-family:'Inter', sans-serif;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    font-weight:600;
+    margin:4px 0 8px;
+  }
+  .hint{font-family:'Inter', sans-serif; font-size:12px; color:var(--ink); font-weight:500; margin-top:6px; min-height:16px;}
+  .counter{font-family:'Inter', sans-serif; font-size:12px; color:var(--ink-faint); text-align:right; margin-top:4px;}
+
+  .decoy-box{
+    margin-top:6px;
+    border:1px dashed var(--ink-faint);
+    border-radius:3px;
+    padding:16px;
+    text-align:center;
+    font-family:'Inter', sans-serif;
+    font-size:11.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    cursor:not-allowed;
+    user-select:none;
+  }
+  .decoy-box.shake{animation:shake 0.4s;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-1px);}
+    20%,80%{transform:translateX(2px);}
+    30%,50%,70%{transform:translateX(-4px);}
+    40%,60%{transform:translateX(4px);}
+  }
+
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:26px;
+    padding-top:18px;
+    border-top:1px solid var(--line);
+  }
+  button{
+    font-family:'Inter', sans-serif;
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    font-weight:600;
+    padding:13px 22px;
+    border-radius:2px;
+    border:1px solid var(--ink);
+    background:transparent;
+    color:var(--ink);
+    cursor:pointer;
+    transition:transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+  }
+  button:hover{transform:translateY(-1px);}
+  button.primary{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--bone);
+  }
+  button.primary:hover{background:var(--steel-dark);}
+  button.primary:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+    transform:none;
+  }
+  button.ghost{border-color:transparent; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px;}
+  button.stamp-btn{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--bone);
+  }
+  button.stamp-btn:hover{background:var(--steel-dark);}
+
+  .cta-wrap{display:flex; justify-content:center; margin-top:12px;}
+
+  /* Landing / cover page */
+  .cover-lockup{
+    text-align:left;
+    margin-bottom:26px;
+  }
+  .cover-lockup .mark{width:30px; height:30px; margin-bottom:14px;}
+  .cover-lockup .wordmark{
+    font-family:'Bodoni Moda', serif;
+    font-weight:600;
+    font-size:clamp(32px,6.4vw,44px);
+    letter-spacing:0;
+    text-transform:none;
+    line-height:1.05;
+  }
+  .cover-lockup .season{
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-top:6px;
+  }
+  .cover-footer{
+    font-family:'Inter', sans-serif;
+    font-size:10.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-top:30px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+  }
+
+  .binderclip{
+    position:absolute;
+    top:-22px;
+    right:44px;
+    width:52px;
+    height:78px;
+    z-index:3;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,0.3));
+  }
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(20,19,17,0.55);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50; opacity:0; pointer-events:none; transition:opacity 0.2s ease;
+    padding:20px;
+  }
+  .modal-overlay.show{opacity:1; pointer-events:auto;}
+  .modal{
+    background:var(--bone);
+    border:1px solid var(--ink);
+    border-radius:3px;
+    max-width:380px;
+    padding:32px 28px;
+    text-align:center;
+    transform:scale(0.9);
+    transition:transform 0.2s ease;
+  }
+  .modal-overlay.show .modal{transform:scale(1);}
+  .modal h2{color:var(--ink); font-size:22px; letter-spacing:0.04em;}
+
+  /* Feedback faces */
+  .faces{display:flex; justify-content:center; gap:18px; margin:20px 0;}
+  .face-btn{
+    font-size:32px;
+    background:none;
+    border:1px solid transparent;
+    border-radius:50%;
+    width:60px; height:60px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .face-btn:hover{border-color:var(--ink-faint);}
+  .feedback-result{
+    text-align:center;
+    padding:16px;
+    border-radius:3px;
+    background:rgba(255,255,255,0.5);
+    border:1px solid var(--line);
+    margin-top:6px;
+    font-size:14.5px;
+  }
+
+  .progress-label{
+    font-family:'Inter', sans-serif;
+    font-size:10.5px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    text-align:center;
+    margin-top:16px;
+    position:relative;
+    z-index:1;
+  }
+
+  @media (max-width:480px){
+    .sheet{padding:38px 24px 26px;}
+    .tabs{padding-left:16px;}
+    .tag{font-size:9px; padding:4px 7px; top:24px; right:20px;}
+    .binderclip{right:26px; width:42px; height:64px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="folder">
+  <div class="tabs" id="tabs"></div>
+  <div class="sheet" id="sheet">
+    <svg class="binderclip" viewBox="0 0 52 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="0" width="32" height="22" rx="2" fill="#3c3b39"/>
+      <rect x="10" y="0" width="32" height="22" rx="2" fill="url(#clipShine)"/>
+      <path d="M18 20 C18 40, 12 46, 12 58 C12 68, 20 74, 26 74 C32 74, 40 68, 40 58 C40 46, 34 40, 34 20" stroke="#9a9a96" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <defs>
+        <linearGradient id="clipShine" x1="10" y1="0" x2="42" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#575653"/>
+          <stop offset="0.5" stop-color="#2b2a28"/>
+          <stop offset="1" stop-color="#4a4946"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="content" id="content"></div>
+  </div>
+  <div class="progress-label" id="progressLabel"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>ERROR 404</h2>
+    <p>…you didn't seriously think we would allow you to answer that?</p>
+    <button class="primary" id="modalContinue" style="margin-top:6px;">Fine. Continue.</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIG — update before you deploy
+   ============================================================ */
+const ORGANIZER_EMAIL = "charlotteberry2026@gmail.com"; // <-- put the real inbox here
+const SUBJECT_NAME = "Amelia";
+
+/* generic diamond mark used across the file — not any real brand's logo */
+const BRAND_MARK = `<svg class="mark" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M15 1L29 15L15 29L1 15L15 1Z" stroke="#242220" stroke-width="1.6"/>
+  <path d="M15 9V21" stroke="#242220" stroke-width="1.6" stroke-linecap="round"/>
+</svg>`;
+const BRAND_MARK_SMALL = `<svg class="mark" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M15 1L29 15L15 29L1 15L15 1Z" stroke="#242220" stroke-width="1.8"/>
+  <path d="M15 9V21" stroke="#242220" stroke-width="1.8" stroke-linecap="round"/>
+</svg>`;
+function brandHeader(){
+  return `<div class="brandhead">${BRAND_MARK_SMALL}<span class="word">The Hens File<small>Guest Intake — Confidential</small></span></div>`;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const answers = {
+  time: "", timeOther: "",
+  vibe: [],
+  size: "", guestList: "",
+  structure: "", structureNotes: "",
+  location: "",
+  sound: "",
+  outfit: [],
+  boundary: "",
+  specialGuest: "",
+  commercial: "",
+  publicBehaviour: "",
+  misc: ""
+};
+
+let current = 0; // index into PAGES
+
+function el(html){
+  const t = document.createElement('template');
+  t.innerHTML = html.trim();
+  return t.content.firstChild;
+}
+
+/* helper to build a set of radio/checkbox options */
+function renderOptions(name, opts, selected, multi){
+  return `<div class="options" data-field="${name}">` + opts.map((o,i)=>{
+    const val = typeof o === 'string' ? o : o.value;
+    const main = typeof o === 'string' ? o : o.label;
+    const sub = typeof o === 'string' ? '' : (o.sub||'');
+    const isChecked = multi ? selected.includes(val) : selected === val;
+    return `<label class="opt ${isChecked?'picked':''}" data-val="${val.replace(/"/g,'&quot;')}">
+      <input type="${multi?'checkbox':'radio'}" name="${name}" value="${val.replace(/"/g,'&quot;')}" ${isChecked?'checked':''}>
+      <span><span class="label-main">${main}</span>${sub?`<span class="label-sub">${sub}</span>`:''}</span>
+    </label>`;
+  }).join('') + `</div>`;
+}
+
+function wireOptions(container, name, multi, onChange){
+  container.querySelectorAll(`.options[data-field="${name}"] .opt`).forEach(opt=>{
+    opt.addEventListener('click', (e)=>{
+      const input = opt.querySelector('input');
+      if(e.target.tagName !== 'INPUT'){
+        if(multi){ input.checked = !input.checked; } else { input.checked = true; }
+      }
+      // update visuals for radio group
+      if(!multi){
+        container.querySelectorAll(`.options[data-field="${name}"] .opt`).forEach(o=>o.classList.remove('picked'));
+        if(input.checked) opt.classList.add('picked');
+      } else {
+        opt.classList.toggle('picked', input.checked);
+      }
+      onChange();
+    });
+  });
+}
+
+/* ============================================================
+   PAGE DEFINITIONS
+   ============================================================ */
+const PAGES = [
+
+  // 0 — LANDING
+  {
+    kind: 'landing',
+    render(){
+      return `
+        <div class="cover-lockup">
+          ${BRAND_MARK}
+          <div class="wordmark">${SUBJECT_NAME} Wilson</div>
+          <div class="season">The Hens File</div>
+        </div>
+        <p>The day has come for the most organised girl in the world to be metaphorically blindfolded, figuratively hands bound, as we guide you into your new era: <em>The Hen.</em></p>
+        <p>We know it will be excruciating to put your notes app down and your diary away. Fear not, thy Hen — for you are in great hands (and even greater minds).</p>
+        <p>We know you love (hate) surprises. So to ensure we deliver something far beyond your wildest dreams, we're going to scope out the parameters of ${SUBJECT_NAME} Wilson's central nervous system and calendar.</p>
+        <p>We can't promise to read or abide by any of your answers… but please do put them into the universe to the best of your ability.</p>
+        <p class="signature">Yours sincerely,<br>Your secret, organised admirers</p>
+        <div class="cta-wrap"><button class="primary stamp-btn" id="enterBrain">Enter ${SUBJECT_NAME}'s brain →</button></div>
+        <div class="cover-footer">Confidential</div>
+      `;
+    },
+    wire(){
+      document.getElementById('enterBrain').addEventListener('click', ()=>goTo(1));
+    },
+    hideNav: true
+  },
+
+  // 1 — TIME
+  {
+    kind:'q', eyebrow:'File 01 — Time', title:'Let\u2019s start with an easy one.',
+    render(){
+      return `
+        <p>Pull out your diary and a 2B pencil. If your Hens was over a day / days of the weekend, which would suit?</p>
+        ${renderOptions('time', ['1 – 3 January','8 – 10 January','15 – 17 January'], answers.time, false)}
+        <label class="field-label">Other suggestions</label>
+        <input type="text" id="timeOther" value="${answers.timeOther}" placeholder="If none of those work, tell us why (we may still ignore it)">
+      `;
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'time',false, ()=>{
+        answers.time = document.querySelector('.options[data-field="time"] input:checked')?.value || '';
+        refreshNav();
+      });
+      document.getElementById('timeOther').addEventListener('input', e=>answers.timeOther = e.target.value);
+    },
+    valid(){ return !!answers.time; },
+    invalidMsg:'Pick a date — even organised girls have to commit sometimes.'
+  },
+
+  // 2 — VIBE
+  {
+    kind:'q', eyebrow:'File 02 — Vibe', title:'Set the mood.',
+    render(){
+      const opts = ['Meditative','Spiritual','Beachy','Luxurious','Creative','Active','Dress up','Fresh air','Hand cuffed','Picturesque','Wholesome','Tropical','Boot scootin\u2019','Aquatic','Sensual','Educational','Metaphorical','Hilarious','Burning Man'];
+      return `
+        <p>Choose 3–5 states of mind you would like to enter over the course of your Hens.</p>
+        ${renderOptions('vibe', opts, answers.vibe, true)}
+        <div class="hint" id="vibeHint"></div>
+      `;
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'vibe',true, ()=>{
+        answers.vibe = [...document.querySelectorAll('.options[data-field="vibe"] input:checked')].map(i=>i.value);
+        const hint = document.getElementById('vibeHint');
+        hint.textContent = answers.vibe.length < 3 ? `${answers.vibe.length}/3 minimum` : (answers.vibe.length > 5 ? 'Too many feelings. Narrow it to 5.' : '');
+        refreshNav();
+      });
+    },
+    valid(){ return answers.vibe.length >= 3 && answers.vibe.length <= 5; },
+    invalidMsg:'Select between 3 and 5 vibes.'
+  },
+
+  // 3 — SIZE
+  {
+    kind:'q', eyebrow:'File 03 — Size', title:'Size doesn\u2019t matter. Except today.',
+    render(){
+      const opts = [
+        {value:'Intimate', label:'Intimate — "besties only"', sub:'0–9 guests'},
+        {value:'Medium', label:'Medium — "it\u2019s only a gathering, Mum"', sub:'9–15 guests'},
+        {value:'Corey\u2019s Party', label:'Corey\u2019s Party — "add Facebook friends of friends"', sub:'99+ guests'}
+      ];
+      return `
+        ${renderOptions('size', opts, answers.size, false)}
+        <label class="field-label">Names you would like invited</label>
+        <textarea id="guestList" placeholder="The full dossier, please.">${answers.guestList}</textarea>
+      `;
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'size',false, ()=>{
+        answers.size = document.querySelector('.options[data-field="size"] input:checked')?.value || '';
+        refreshNav();
+      });
+      document.getElementById('guestList').addEventListener('input', e=>answers.guestList = e.target.value);
+    },
+    valid(){ return !!answers.size; },
+    invalidMsg:'Even besties-only needs a headcount.'
+  },
+
+  // 4 — STRUCTURE
+  {
+    kind:'q', eyebrow:'File 04 — Structure', title:'Structure is everything.',
+    render(){
+      const opts = [
+        {value:'Two-parter', label:'Part A: friends & family, then Part B: friends'},
+        {value:'One-parter', label:'Just friends'}
+      ];
+      return `
+        ${renderOptions('structure', opts, answers.structure, false)}
+        <label class="field-label">Notes to avoid causing offence</label>
+        <textarea id="structureNotes" placeholder="Who can never know about whom, etc.">${answers.structureNotes}</textarea>
+      `;
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'structure',false, ()=>{
+        answers.structure = document.querySelector('.options[data-field="structure"] input:checked')?.value || '';
+        refreshNav();
+      });
+      document.getElementById('structureNotes').addEventListener('input', e=>answers.structureNotes = e.target.value);
+    },
+    valid(){ return !!answers.structure; },
+    invalidMsg:'One or two parts — pick a structure.'
+  },
+
+  // 5 — LOCATION
+  {
+    kind:'q', eyebrow:'File 05 — Location', title:'You have no control whatsoever.',
+    render(){
+      return `
+        <p>But given your expertise in orienteering and all things outdoors — please point us in the direction of North.</p>
+        ${renderOptions('location', ['Sydney','Out of town','The Sheaf'], answers.location, false)}
+      `;
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'location',false, ()=>{
+        answers.location = document.querySelector('.options[data-field="location"] input:checked')?.value || '';
+        refreshNav();
+      });
+    },
+    valid(){ return !!answers.location; },
+    invalidMsg:'North is a direction. Pick one.'
+  },
+
+  // 6 — SOUND
+  {
+    kind:'q', eyebrow:'File 06 — Sound', title:'If your Hens was a soundtrack…',
+    render(){
+      return `
+        <p>…what would the final song be?</p>
+        <input type="text" id="sound" value="${answers.sound}" placeholder="Title — artist">
+      `;
+    },
+    wire(){
+      document.getElementById('sound').addEventListener('input', e=>{answers.sound = e.target.value; refreshNav();});
+    },
+    valid(){ return answers.sound.trim().length > 0; },
+    invalidMsg:'Every good night ends on a song. Name it.'
+  },
+
+  // 7 — OUTFIT TOLERANCE
+  {
+    kind:'q', eyebrow:'File 07 — Outfit Tolerance', title:'What will you permit on @themillymethod empire?',
+    render(){
+      const opts = ['Chic & coordinated','One themed night (I will commit)','Absolutely not, I beg you','Little Baby Cheeses','Surprise me but don\u2019t make me ugly'];
+      return renderOptions('outfit', opts, answers.outfit, true);
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'outfit',true, ()=>{
+        answers.outfit = [...document.querySelectorAll('.options[data-field="outfit"] input:checked')].map(i=>i.value);
+        refreshNav();
+      });
+    },
+    valid(){ return answers.outfit.length > 0; },
+    invalidMsg:'Check at least one box — silence will be read as consent.'
+  },
+
+  // 8 — BOUNDARIES
+  {
+    kind:'q', eyebrow:'File 08 — Boundaries', title:'A very reasonable question.',
+    render(){
+      return `
+        <p>If there were one activity that would make you call 000 to report grievous bodily and spiritual harm to Rose Bay Police Station — what would it be? <strong>5 characters or less.</strong></p>
+        <input type="text" id="boundary" maxlength="5" value="${answers.boundary}" placeholder="e.g. VOWS">
+        <div class="counter" id="boundaryCounter">${answers.boundary.length}/5</div>
+      `;
+    },
+    wire(){
+      document.getElementById('boundary').addEventListener('input', e=>{
+        answers.boundary = e.target.value.slice(0,5);
+        e.target.value = answers.boundary;
+        document.getElementById('boundaryCounter').textContent = `${answers.boundary.length}/5`;
+        refreshNav();
+      });
+    },
+    valid(){ return answers.boundary.trim().length > 0; },
+    invalidMsg:'Five characters. That\u2019s all you get. Use them wisely.'
+  },
+
+  // 9 — SPECIAL GUESTS
+  {
+    kind:'q', eyebrow:'File 09 — Special Guests', title:'Okay, okay. A very serious request.',
+    render(){
+      const opts = ['Alex Wohl','Lachy Wylie','Alex Klimt','Mitch Heritage','None — I would love all of these people on the Bridal Table'];
+      return `
+        <p>Choose one guest to strike off the list.</p>
+        ${renderOptions('specialGuest', opts, answers.specialGuest, false)}
+      `;
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'specialGuest',false, ()=>{
+        answers.specialGuest = document.querySelector('.options[data-field="specialGuest"] input:checked')?.value || '';
+        refreshNav();
+      });
+    },
+    valid(){ return !!answers.specialGuest; },
+    invalidMsg:'Someone has to go. Or nobody. But pick.'
+  },
+
+  // 10 — COMMERCIAL PARTNERSHIPS
+  {
+    kind:'q', eyebrow:'File 10 — Commercial Partnerships', title:'A delicate matter.',
+    render(){
+      return `
+        <p>Would it be awkward if we contacted the Sakara founders to sponsor the event?</p>
+        ${renderOptions('commercial', ['Yes','No'], answers.commercial, false)}
+      `;
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'commercial',false, ()=>{
+        answers.commercial = document.querySelector('.options[data-field="commercial"] input:checked')?.value || '';
+        refreshNav();
+      });
+    },
+    valid(){ return !!answers.commercial; },
+    invalidMsg:'Yes or no. The founders are waiting by the phone.'
+  },
+
+  // 11 — PUBLIC BEHAVIOUR
+  {
+    kind:'q', eyebrow:'File 11 — Public Behaviour', title:'How do you feel about being the centre of attention in public?',
+    render(){
+      return renderOptions('publicBehaviour', ['I will thrive','I will tolerate','I will leave'], answers.publicBehaviour, false);
+    },
+    wire(){
+      wireOptions(document.getElementById('content'),'publicBehaviour',false, ()=>{
+        answers.publicBehaviour = document.querySelector('.options[data-field="publicBehaviour"] input:checked')?.value || '';
+        refreshNav();
+      });
+    },
+    valid(){ return !!answers.publicBehaviour; },
+    invalidMsg:'Be honest. We will find out either way.'
+  },
+
+  // 12 — MISCELLANEOUS FEELINGS (final question, includes decoy + submit)
+  {
+    kind:'q', eyebrow:'File 12 — Miscellaneous Feelings', title:'Last one.',
+    render(){
+      return `
+        <p>Please provide any other requests below and our team will do our best to fulfil them (no promises).</p>
+        <textarea id="misc" placeholder="Speak now...">${answers.misc}</textarea>
+        <div class="decoy-box" id="decoyBox">▢ &nbsp; this box is not for you</div>
+      `;
+    },
+    wire(){
+      document.getElementById('misc').addEventListener('input', e=>answers.misc = e.target.value);
+      const decoy = document.getElementById('decoyBox');
+      decoy.addEventListener('click', ()=>{
+        decoy.classList.remove('shake'); void decoy.offsetWidth; decoy.classList.add('shake');
+      });
+    },
+    valid(){ return true; },
+    finalPage: true
+  }
+];
+
+/* ============================================================
+   NAV / RENDER ENGINE
+   ============================================================ */
+const contentEl = document.getElementById('content');
+const tabsEl = document.getElementById('tabs');
+const progressLabel = document.getElementById('progressLabel');
+const NUM_QUESTIONS = PAGES.length - 1; // captured before the thank-you page is appended
+
+function buildTabs(){
+  tabsEl.innerHTML = '';
+  for(let i=1;i<PAGES.length;i++){
+    const tab = document.createElement('div');
+    tab.className = 'tab';
+    tabsEl.appendChild(tab);
+  }
+}
+buildTabs();
+
+function updateTabs(){
+  const tabs = tabsEl.querySelectorAll('.tab');
+  tabs.forEach((t,i)=>{
+    const pageIdx = i+1;
+    t.classList.toggle('active', pageIdx === current);
+    t.classList.toggle('done', pageIdx < current);
+  });
+}
+
+function renderNav(page){
+  const nav = document.createElement('div');
+  nav.className = 'nav-row';
+  const backBtn = `<button class="ghost" id="backBtn" ${current<=1?'style="visibility:hidden"':''}>← Back</button>`;
+  const isFinal = page.finalPage;
+  const nextLabel = isFinal ? 'Submit' : 'Next →';
+  nav.innerHTML = `${backBtn}<button class="primary" id="nextBtn">${nextLabel}</button>`;
+  contentEl.appendChild(nav);
+  document.getElementById('backBtn')?.addEventListener('click', ()=>goTo(current-1));
+  document.getElementById('nextBtn').addEventListener('click', onNextClick);
+  const invalidNote = document.createElement('div');
+  invalidNote.className = 'hint';
+  invalidNote.id = 'navHint';
+  contentEl.appendChild(invalidNote);
+}
+
+function refreshNav(){
+  const page = PAGES[current];
+  const btn = document.getElementById('nextBtn');
+  if(!btn) return;
+  const ok = page.valid ? page.valid() : true;
+  btn.disabled = !ok;
+}
+
+function onNextClick(){
+  const page = PAGES[current];
+  const ok = page.valid ? page.valid() : true;
+  if(!ok){
+    const hint = document.getElementById('navHint');
+    if(hint) hint.textContent = page.invalidMsg || 'Please answer before continuing.';
+    return;
+  }
+  if(page.finalPage){
+    openErrorModal();
+    return;
+  }
+  goTo(current+1);
+}
+
+function goTo(index){
+  current = index;
+  renderPage();
+}
+
+function renderPage(){
+  const page = PAGES[current];
+  contentEl.innerHTML = '';
+  const headHtml = page.kind === 'landing' ? '' : brandHeader();
+  const eyebrowHtml = page.eyebrow ? `<div class="eyebrow"><span>${page.eyebrow}</span><span>${current}/${NUM_QUESTIONS}</span></div>` : '';
+  const titleHtml = page.title ? `<h2>${page.title}</h2>` : '';
+  const bodyWrap = document.createElement('div');
+  bodyWrap.innerHTML = headHtml + eyebrowHtml + titleHtml + page.render();
+  contentEl.appendChild(bodyWrap);
+  if(!page.hideNav){
+    renderNav(page);
+    refreshNav();
+  }
+  page.wire && page.wire();
+  updateTabs();
+  progressLabel.textContent = page.kind === 'landing' ? '' : `${SUBJECT_NAME.toUpperCase()}'S INTAKE — CONFIDENTIAL`;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   MODAL (fake 404, then real submit)
+   ============================================================ */
+const modalOverlay = document.getElementById('modalOverlay');
+document.getElementById('modalContinue').addEventListener('click', ()=>{
+  modalOverlay.classList.remove('show');
+  goTo(current+1); // proceed to thank-you page
+});
+function openErrorModal(){
+  modalOverlay.classList.add('show');
+}
+
+/* ============================================================
+   THANK YOU + FEEDBACK PAGE
+   ============================================================ */
+function buildSummary(){
+  const lines = [
+    `CONFIDENTIAL INTAKE — ${SUBJECT_NAME.toUpperCase()} WILSON'S HENS`,
+    `----------------------------------------`,
+    `Time: ${answers.time}${answers.timeOther? ' | Other: '+answers.timeOther:''}`,
+    `Vibe: ${answers.vibe.join(', ')}`,
+    `Size: ${answers.size}`,
+    `Guest list: ${answers.guestList || '(none given)'}`,
+    `Structure: ${answers.structure}`,
+    `Structure notes: ${answers.structureNotes || '(none)'}`,
+    `Location direction: ${answers.location}`,
+    `Final song: ${answers.sound}`,
+    `Outfit tolerance: ${answers.outfit.join(', ')}`,
+    `Boundary (max 5 chars): ${answers.boundary}`,
+    `Guest to strike: ${answers.specialGuest}`,
+    `Sakara sponsorship OK: ${answers.commercial}`,
+    `Public behaviour: ${answers.publicBehaviour}`,
+    `Misc requests: ${answers.misc || '(none)'}`
+  ];
+  return lines.join('\n');
+}
+
+PAGES.push({
+  kind:'thanks',
+  render(){
+    return `
+      <h1>Thank you for staying.</h1>
+      <p>It's been wonderful having you at ${SUBJECT_NAME}'s Amygdala.</p>
+      <p>We kindly ask you to fill out one quick survey of our own, regarding your hospitality experience today.</p>
+      <div class="cta-wrap" style="gap:10px; flex-wrap:wrap;">
+        <button class="primary" id="sendBtn">Deliver your intel to the committee</button>
+        <button class="ghost" id="copyBtn" style="border:1.5px solid var(--ink-soft);">Copy answers instead</button>
+      </div>
+      <p style="text-align:center; margin-top:22px;"><button class="ghost ScrollHint" id="scrollFeedback" style="text-decoration:underline;">↓ Scroll down for feedback</button></p>
+      <div id="feedbackSection" style="display:none; margin-top:10px;">
+        <h2 style="text-align:center;">Kind feedback</h2>
+        <p style="text-align:center;">How do you feel right now?</p>
+        <div class="faces">
+          <button class="face-btn" data-mood="sad" title="I feel tricked and bullied">😢</button>
+          <button class="face-btn" data-mood="mid" title="I feel intrigued and bemused">🙂</button>
+          <button class="face-btn" data-mood="grin" title="I feel ecstatic and beguiled">😁</button>
+        </div>
+        <div class="feedback-result" id="feedbackResult" style="display:none;"></div>
+      </div>
+    `;
+  },
+  wire(){
+    document.getElementById('sendBtn').addEventListener('click', ()=>{
+      const body = encodeURIComponent(buildSummary());
+      const subject = encodeURIComponent(`${SUBJECT_NAME}'s Hens intake`);
+      window.location.href = `mailto:${ORGANIZER_EMAIL}?subject=${subject}&body=${body}`;
+    });
+    document.getElementById('copyBtn').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(buildSummary());
+        document.getElementById('copyBtn').textContent = 'Copied ✓';
+      }catch(e){
+        alert(buildSummary());
+      }
+    });
+    document.getElementById('scrollFeedback').addEventListener('click', ()=>{
+      document.getElementById('feedbackSection').style.display = 'block';
+    });
+    document.querySelectorAll('.face-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const mood = btn.dataset.mood;
+        const result = document.getElementById('feedbackResult');
+        result.style.display = 'block';
+        if(mood === 'sad'){
+          result.innerHTML = `<strong>I feel tricked and bullied.</strong><br>Thank you for completing the survey. Please return to the landing page and start again.<br><br><button class="primary" id="restartBtn">Return to landing</button>`;
+          document.getElementById('restartBtn').addEventListener('click', restartAll);
+        } else if(mood === 'mid'){
+          result.innerHTML = `<strong>I feel intrigued and bemused.</strong><br>Thank you for completing the survey. As you have selected a mediocre answer, we look forward to delivering a mediocre Hens.`;
+        } else {
+          result.innerHTML = `<strong>I feel ecstatic and beguiled.</strong><br>Thank you for completing the survey. Please await your formal invite — should it not arrive, notify Security at The Golden Sheaf Hotel, Double Bay, of your arrival, and the host will be down shortly to permit entry.<br><br>Please bring 120 points of identification, or you will not be granted access to the venue.`;
+        }
+      });
+    });
+  },
+  hideNav:true
+});
+
+function restartAll(){
+  answers.time=''; answers.timeOther='';
+  answers.vibe=[];
+  answers.size=''; answers.guestList='';
+  answers.structure=''; answers.structureNotes='';
+  answers.location='';
+  answers.sound='';
+  answers.outfit=[];
+  answers.boundary='';
+  answers.specialGuest='';
+  answers.commercial='';
+  answers.publicBehaviour='';
+  answers.misc='';
+  goTo(0);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderPage();
+</script>
+</body>
+</html>
